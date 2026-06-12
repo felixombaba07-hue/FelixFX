@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FelixFX Launch Platform</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins;
+background:#0f0f0f;
+color:white;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 20px;
+background:#111;
+position:sticky;
+top:0;
+z-index:1000;
+}
+
+.logo{
+color:#00c6ff;
+font-weight:700;
+}
+
+.hero{
+text-align:center;
+padding:70px 20px;
+background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)),
+url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f') center/cover;
+}
+
+.hero h1{
+font-size:40px;
+}
+
+.hero span{color:#00c6ff;}
+
+.section{
+max-width:1100px;
+margin:auto;
+padding:40px 20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:#1a1a1a;
+padding:20px;
+border-radius:12px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.05);
+}
+
+button{
+padding:10px 15px;
+background:#00c6ff;
+border:none;
+border-radius:20px;
+color:white;
+cursor:pointer;
+margin-top:10px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:10px;
+border:none;
+}
+
+.badge{
+display:inline-block;
+padding:6px 10px;
+background:#222;
+border-radius:10px;
+margin-top:10px;
+}
+
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25d366;
+padding:15px;
+border-radius:50%;
+font-size:22px;
+text-decoration:none;
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">FelixFX</div>
+<div>Launch Mode 🚀</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+<h1>Welcome to <span>FelixFX Platform</span></h1>
+<p>Buy Social Media Services & Pay via M-Pesa</p>
+</div>
+
+<!-- SERVICES -->
+<div class="section">
+<h2>Services</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>Facebook Followers</h3>
+<p>Ksh 100</p>
+<button onclick="buy('Facebook Followers',100)">Buy</button>
+</div>
+
+<div class="card">
+<h3>TikTok Likes</h3>
+<p>Ksh 50</p>
+<button onclick="buy('TikTok Likes',50)">Buy</button>
+</div>
+
+<div class="card">
+<h3>Instagram Growth</h3>
+<p>Ksh 150</p>
+<button onclick="buy('Instagram Growth',150)">Buy</button>
+</div>
+
+<div class="card">
+<h3>Graphic Design</h3>
+<p>Ksh 200</p>
+<button onclick="buy('Graphic Design',200)">Buy</button>
+</div>
+
+</div>
+</div>
+
+<!-- ORDER FORM -->
+<div class="section">
+<h2>Quick Order</h2>
+
+<input id="phone" placeholder="M-Pesa Number (2547...)">
+<p class="badge">Click any service above to order</p>
+</div>
+
+<!-- ORDER LIST (LOCAL PREVIEW) -->
+<div class="section">
+<h2>Order Status</h2>
+<div id="orders"></div>
+</div>
+
+<!-- WHATSAPP -->
+<a class="whatsapp" href="https://wa.me/254741194465">💬</a>
+
+<script>
+
+/* BACKEND URL */
+const API = "https://YOUR_BACKEND_URL";
+
+/* LOCAL ORDER TRACKING */
+let orders = [];
+
+/* BUY FUNCTION */
+function buy(product, price){
+
+let phone = document.getElementById("phone").value;
+
+if(!phone){
+alert("Enter M-Pesa number first");
+return;
+}
+
+/* SEND TO BACKEND (M-PESA STK PUSH) */
+fetch(`${API}/stkpush`,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+phone,
+amount:price,
+product
+})
+})
+.then(res=>res.json())
+.then(data=>{
+alert("STK Push sent to your phone 📲");
+});
+
+/* SAVE LOCAL VIEW */
+orders.push({
+product,
+price,
+status:"Pending"
+});
+
+renderOrders();
+
+}
+
+/* RENDER ORDERS */
+function renderOrders(){
+
+let box = document.getElementById("orders");
+box.innerHTML = "";
+
+orders.forEach(o=>{
+
+box.innerHTML += `
+<div class="card">
+<h3>${o.product}</h3>
+<p>Ksh ${o.price}</p>
+<p>Status: ${o.status}</p>
+</div>
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
